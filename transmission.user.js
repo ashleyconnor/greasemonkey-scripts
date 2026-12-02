@@ -357,7 +357,7 @@
           esc(n.name) +
           flatPath +
           (n.isDir
-            ? ' <span class="trft-dim">(' + countFiles(n) + ")</span>"
+            ? ' <span class="trft-dim">(' + countLabel(n) + ")</span>"
             : "") +
           "</span>" +
           '<span class="trft-size">' +
@@ -409,15 +409,17 @@
       pct.toFixed(1) +
       "%)";
   }
-  const countCache = new WeakMap();
-  function countFiles(n) {
-    if (countCache.has(n)) return countCache.get(n);
-    let c = 0;
+  // "12 folders · 340 files": direct subfolders, and all files at any depth below
+  function countLabel(n) {
+    let files = 0;
     (function rec(x) {
-      for (const k of x.children) k.isDir ? rec(k) : c++;
+      for (const k of x.children) k.isDir ? rec(k) : files++;
     })(n);
-    countCache.set(n, c);
-    return c;
+    const dirs = n.children.reduce((a, k) => a + (k.isDir ? 1 : 0), 0);
+    const parts = [];
+    if (dirs) parts.push(dirs + (dirs === 1 ? " folder" : " folders"));
+    parts.push(files + (files === 1 ? " file" : " files"));
+    return parts.join(" · ");
   }
 
   /* ---------- sync with the app's list ---------- */
