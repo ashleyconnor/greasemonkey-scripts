@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         altHUB Extensions
 // @namespace    althub-one-click-cart
-// @version      1.2.6
-// @license    MIT
+// @version      1.2.7
+// @license      MIT
 // @description  Add one-click cart buttons and release posters to altHUB.
 // @match        https://althub.co.za/*
 // @run-at       document-idle
@@ -46,8 +46,20 @@
       (link) =>
         /^Cart\b/i.test(link.textContent.trim()) && link.querySelector("svg"),
     );
-    const cartIcon = cartLink?.querySelector("svg");
-    if (!cartIcon) return;
+    const cartIcon =
+      cartLink?.querySelector("svg") ??
+      document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    if (!cartIcon.hasChildNodes()) {
+      cartIcon.setAttribute("viewBox", "0 0 24 24");
+      cartIcon.setAttribute("fill", "none");
+      cartIcon.setAttribute("stroke", "currentColor");
+      cartIcon.setAttribute("stroke-width", "2");
+      cartIcon.setAttribute("stroke-linecap", "round");
+      cartIcon.setAttribute("stroke-linejoin", "round");
+      const path = document.createElementNS(cartIcon.namespaceURI, "path");
+      path.setAttribute("d", "M4 4h2l2.5 11h10l2-8H7 M10 19v.01 M17 19v.01");
+      cartIcon.append(path);
+    }
 
     for (const cartButton of document.querySelectorAll(cartAction)) {
       const group = cartButton.closest(".btn-group");
@@ -60,6 +72,7 @@
       shortcut.type = "button";
       shortcut.className = download.className;
       shortcut.classList.add(shortcutClass);
+      shortcut.classList.remove("downloadnzb");
       shortcut.title = "Add to cart";
       shortcut.setAttribute("aria-label", "Add to cart");
 
